@@ -34,5 +34,13 @@ Official documentation for PlayerAnimationLibrary, Emotecraft and other projects
                 linkTitle="View Documentation"
             />
         </div>
+        <div class="col col--6" style={{padding: '10px'}}>
+            <Card
+                title="Cloche & Graft Documentation"
+                body="Build multi-loader, multi-version Minecraft mods and universal JARs in one Gradle project."
+                link="/graft/intro"
+                linkTitle="View Documentation"
+            />
+        </div>
     </div>
 </div>

@@ -64,6 +64,7 @@ const config: Config = {
   plugins: [
     './plugins/maven-versions-plugin',
     './plugins/mochafloats-version-plugin',
+    './plugins/graft-version-plugin',
     [
       '@docusaurus/plugin-content-docs',
       {
@@ -88,6 +89,15 @@ const config: Config = {
         id: 'mochafloats',
         path: "mochafloats",
         routeBasePath: "mochafloats",
+        sidebarPath: './sidebars.ts',
+      },
+    ],
+    [
+      '@docusaurus/plugin-content-docs',
+      {
+        id: 'graft',
+        path: "graft",
+        routeBasePath: "graft",
         sidebarPath: './sidebars.ts',
       },
     ],
@@ -133,6 +143,13 @@ const config: Config = {
           label: "MochaFloats Documentation",
         },
         {
+          type: "docSidebar",
+          sidebarId: "mainSidebar",
+          position: "left",
+          docsPluginId: "graft",
+          label: "Cloche & Graft",
+        },
+        {
           href: "https://github.com/PlayerAnimationLibrary/Documentation",
           label: "GitHub",
           position: "right",
@@ -156,6 +173,10 @@ const config: Config = {
             {
               to: "/mochafloats/intro",
               label: "MochaFloats Documentation",
+            },
+            {
+              to: "/graft/intro",
+              label: "Cloche & Graft Documentation",
             }
           ],
         },
