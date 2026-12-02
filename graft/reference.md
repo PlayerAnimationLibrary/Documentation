@@ -16,6 +16,7 @@ description: "Complete DSL reference for the graft { ... } extension, shared lay
 | `defaultRuns` | `Property<Boolean>` | `true` | Registers `runs { client(); server() }` on every `fabric` and `neoforge` version target. |
 | `disableDefaultShadowJar` | `Property<Boolean>` | `true` | Disables the default `:shadowJar` task and prevents Shadow from adding a shadow variant to `components["java"]`. |
 | `interfaceInjection` | `Property<Boolean>` | `true` | Enables native Fabric `class-tweaker` hooks on `AccessWiden` and `MergeAccessWideners` (`.classtweaker` staging, `official` header, `inject-interface`, transitive `loom:injected_interfaces`, `extendable class` fix). |
+| `autoDiscoverMixins` | `Property<Boolean>` | `true` | Automatically discovers `*.mixins.json` files placed in the root of any registered layer's `resources/` directory without requiring manual `mixins.from(...)` calls. |
 | `metadataExpandFiles` | `ListProperty<String>` | `["fabric.mod.json", "META-INF/neoforge.mods.toml"]` | Resource paths matched by `filesMatching(...)` during metadata property expansion. |
 
 ### Methods
@@ -83,6 +84,8 @@ description: "Complete DSL reference for the graft { ... } extension, shared lay
 | `ignoreMixinConfigs` | `ListProperty<String>` | `[]` | Mixin config filenames excluded from mixin validation. |
 | `fabricDependsOverrides` | `MapProperty<String, String>` | `{}` | Overrides applied to `fabric.mod.json` → `depends`. |
 | `neoforgeDependsOverrides` | `MapProperty<String, String>` | `{}` | Overrides applied to `META-INF/neoforge.mods.toml` → `[[dependencies.<modId>]]` `versionRange`. |
+| `autoMixinPlugin` | `Property<Boolean>` | `true` | Generates a minimal `IMixinConfigPlugin` (`org.redlance.graft.generated.<modId>.GraftMixinPlugin`) gating version- and loader-specific mixins via direct `getClassLoader().getResource(...) != null` checks. |
+| `mergeMixinConfigs` | `Property<Boolean>` | `true` | Merges compatible `*.mixins.json` configs (no custom `"plugin"` or `"refmap"`, common package prefix) into a single `<modId>.mixins.json`. |
 | `optimizeEnabled` | `Property<Boolean>` | `true` | Enables automatic Machete `OptimizeJarsTask` when `org.redlance.dima_dencep.gradle.machete` is applied. |
 
 ### Methods

@@ -73,10 +73,14 @@ Use `bundle(configuration)` to embed additional non-Minecraft Gradle configurati
 
 For `combine("merged")`, Graft registers and wires three tasks (plus an optional fourth when Machete is applied):
 
-1. **`validateMergedClasses` (`GraftValidateClassesTask`)** — Runs *before* packaging. Inspects every `.class` file across all selected targets using ASM and validates all `*.mixins.json` configs. Fails the build if incompatible bytecode or unguarded version-specific mixins are detected (see [Validation & SPI](./validation-and-spi.md)).
+1. **`validateMergedClasses` (`GraftValidateClassesTask`)** — Runs *before* packaging. Inspects every `.class` file across all selected targets using ASM and validates all `*.mixins.json` configs. Fails the build if incompatible bytecode or conflicting same-name mixin configs are detected (see [Validation & SPI](./validation-and-spi.md)).
 2. **`mergeMergedMetadata` (`GraftMergeMetadataTask`)** — Produces clean, deduplicated metadata files in `build/graft/merged/merged-metadata/`:
-   - **`fabric.mod.json`**: Unions `mixins`, `jars` (Jar-in-Jar), and `entrypoints` across all selected Fabric JARs; applies `fabricDepends(...)` overrides; sets `accessWidener`.
-   - **`META-INF/neoforge.mods.toml`**: Unions `[[mixins]]` and `[[accessTransformers]]` across all selected NeoForge JARs; rewrites matching `versionRange` entries under `[[dependencies.<modId>]]` using `neoforgeDepends(...)`.
+   - **Merged Mixin Config & Auto `GraftMixinPlugin`** (`mergeMixinConfigs = true`, `autoMixinPlugin = true`):
+     - Merges all compatible `*.mixins.json` files (without a custom `"plugin"` or `"refmap"`, sharing a common `package` prefix) into a single `<modId>.mixins.json`, while preserving any custom-`"plugin"` config untouched.
+     - Automatically generates a minimal `org.redlance.graft.generated.<modId>.GraftMixinPlugin` bytecode class with direct `if` branches in `shouldApplyMixin(...)` checking compile-time class resource paths via `GraftMixinPlugin.class.getClassLoader().getResource(path) != null` — zero ASM at runtime, zero streams opened, zero loader API calls, and server-safe marker selection for non-client mixins.
+     - Writes a human-readable rule report to `build/graft/merged/mixin-rules-report.txt`.
+   - **`fabric.mod.json`**: Updates `mixins` to the merged config list; unions `jars` (Jar-in-Jar) and `entrypoints` across all selected Fabric JARs; applies `fabricDepends(...)` overrides; sets `accessWidener`.
+   - **`META-INF/neoforge.mods.toml`**: Updates `[[mixins]]` to the merged config list; unions `[[accessTransformers]]` across all selected NeoForge JARs; rewrites matching `versionRange` entries under `[[dependencies.<modId>]]` using `neoforgeDepends(...)`.
    - **`META-INF/jarjar/metadata.json`**: Unions NeoForge Jar-in-Jar entries and rewrites their paths from `META-INF/jarjar/` to `META-INF/jars/` so Fabric and NeoForge share a single copy of each embedded library JAR inside `META-INF/jars/` instead of shipping every JiJ dependency twice!
    - **`META-INF/services/**`**: Merges and deduplicates Java `ServiceLoader` provider files across all target JARs and `bundle(...)` JARs.
    - **Access Wideners / ClassTweakers & `META-INF/accesstransformer.cfg`**: Deduplicates rules line-by-line across versions while preserving the header.

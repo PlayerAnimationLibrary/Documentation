@@ -53,11 +53,13 @@ Both `/` and `.` separators and Ant-style `*` / `**` wildcards are supported. A 
 When combining multiple Minecraft versions for the same loader, `GraftValidateClassesTask` also inspects `fabric.mod.json` and `META-INF/neoforge.mods.toml` along with every referenced `*.mixins.json` file and enforces two rules:
 
 1. **Same filename, different contents** — If two targets ship a mixin config with the same filename (e.g. `mymod.mixins.json`) whose JSON differs between targets, validation fails and tells you to split version- or loader-specific mixins into separate `*.mixins.json` files (such as `mymod-26_2.mixins.json` and `mymod-26_3.mixins.json`).
-2. **Version-specific mixin config without `"plugin"`** — If a mixin config is only present in a subset of Minecraft versions for a given loader (for example present in `26.3` but not `26.2`), it **must** declare a non-blank `"plugin"` (`IMixinConfigPlugin`) to guard itself at runtime so Mixin does not try to apply `26.3` mixins while running on `26.2`.
+2. **Version-specific mixin config without `"plugin"` (when `autoMixinPlugin = false`)** — By default (`autoMixinPlugin = true`), Graft automatically generates `GraftMixinPlugin` to guard version- and loader-specific mixins at runtime. If you disable `autoMixinPlugin = false`, any mixin config present in only a subset of Minecraft versions for a loader must declare its own `"plugin"` (`IMixinConfigPlugin`).
 
 ```kotlin
 combine("merged") {
     fromAllTargets()
+    autoMixinPlugin = true               // default: auto-generate GraftMixinPlugin
+    mergeMixinConfigs = true             // default: merge compatible *.mixins.json into <modId>.mixins.json
     mixinConflictCheck = ConflictMode.ERROR // ERROR (default), WARN, or IGNORE
     ignoreMixinConfigs("mymod-legacy.mixins.json")
 }
@@ -65,42 +67,24 @@ combine("merged") {
 
 ## Recommended runtime patterns for universal JARs
 
-### 1. Version-gating mixins with `IMixinConfigPlugin`
+### 1. Version- and loader-gated mixins (automatic by default)
 
-Put each version-specific or `shared(...)`-layer mixin set in its own `*.mixins.json` with a lightweight `IMixinConfigPlugin`:
+Put each version-specific, loader-specific, or `shared(...)`-layer mixin set in its own `*.mixins.json` file in that layer's `resources/` root — no `"plugin"` entry and no boilerplate `IMixinConfigPlugin` class needed:
 
 ```json title="src/26.3/common/resources/mymod-26_3.mixins.json"
 {
   "required": true,
   "package": "com.example.mymod.mc263.mixin",
   "compatibilityLevel": "JAVA_25",
-  "plugin": "com.example.mymod.mc263.MyMod263MixinPlugin",
   "client": [
     "SomeChangedClassMixin"
   ]
 }
 ```
 
-To detect which Minecraft version is running **before** Minecraft classes are loaded (important inside `IMixinConfigPlugin#shouldApplyMixin`, where referencing Minecraft classes triggers premature classloading!), probe for a class or method that changed between versions via `MixinService.getService().getBytecodeProvider()` or `getResourceAsStream(...)`:
+At build time, Graft discovers every `*.mixins.json` automatically (`autoDiscoverMixins = true`), merges compatible configs into one `<modId>.mixins.json`, indexes target classpath JARs to pick minimal server-safe distinguishing class probes (preferring loader markers, `@Mixin` targets, and common `net/minecraft/*` classes), and emits a minimal `GraftMixinPlugin` with direct `if` branches calling `GraftMixinPlugin.class.getClassLoader().getResource(path) != null`. Inspect the generated rules anytime in `build/graft/<name>/mixin-rules-report.txt`.
 
-```java
-public abstract class AbstractVersionMixinPlugin implements IMixinConfigPlugin {
-    protected static boolean hasClass(String internalName) {
-        return MixinService.getService()
-            .getResourceAsStream(internalName + ".class") != null;
-    }
-
-    protected abstract boolean isVersionSupported();
-
-    @Override
-    public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return isVersionSupported();
-    }
-    // ... empty defaults for the other IMixinConfigPlugin methods ...
-}
-```
-
-For example, in Minecraft `26.3`, `net/minecraft/server/packs/resources/ResourceManager$Selector` exists whereas it does not exist in `26.1` or `26.2` — so `hasClass("net/minecraft/server/packs/resources/ResourceManager$Selector")` cleanly distinguishes `26.3+` from `<26.3` on both Fabric and NeoForge without ever loading a Minecraft class!
+If a specific config needs custom runtime logic (such as checking optional mod compatibility), declare your own `"plugin"` in that `*.mixins.json` — Graft will keep that config separate and untouched. Inside a custom `IMixinConfigPlugin`, check class existence via `MyMixinPlugin.class.getClassLoader().getResource("net/minecraft/.../SomeClass.class") != null` (zero classloading, zero open streams, zero ASM).
 
 ### 2. Version & loader dispatch via Java SPI (`ServiceLoader`)
 

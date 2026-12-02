@@ -51,7 +51,7 @@ graft {
 
     common {
         accessWideners.from(file("src/main/resources/mymod.classtweaker"))
-        mixins.from(file("src/main/resources/mymod.mixins.json"))
+        // Any *.mixins.json in a layer's resources/ root is discovered automatically (autoDiscoverMixins = true)
 
         dependencies {
             api(project(":core")) {
@@ -76,9 +76,6 @@ graft {
     }
 
     version("26.3") {
-        common {
-            mixins.from(file("src/26.3/common/resources/mymod-26_3.mixins.json"))
-        }
         fabric {
             loaderVersion("0.19.5")
             fabricApi("0.146.1")
@@ -89,9 +86,6 @@ graft {
     }
 
     version("26.2") {
-        common {
-            mixins.from(file("src/26.2/common/resources/mymod-26_2.mixins.json"))
-        }
         fabric {
             loaderVersion("0.19.5")
             fabricApi("0.146.0")
@@ -149,7 +143,7 @@ In addition to any keys you pass to `graft.expand(...)` or per-version `version(
 | `${graft_fabric_mixins}` | JSON array of every `*.mixins.json` inherited by that Fabric target (e.g. `["mymod.mixins.json", "mymod-26_3.mixins.json"]`). |
 | `${graft_neoforge_mixins}` | TOML `[[mixins]]` blocks for every `*.mixins.json` inherited by that NeoForge target. |
 
-This lets you keep a **single** `src/fabric/resources/fabric.mod.json` and a **single** `src/neoforge/resources/META-INF/neoforge.mods.toml` that stay automatically in sync with your Gradle `mixins.from(...)` declarations across every version and shared layer:
+This lets you keep a **single** `src/fabric/resources/fabric.mod.json` and a **single** `src/neoforge/resources/META-INF/neoforge.mods.toml` that stay automatically in sync with every `*.mixins.json` file discovered in your layers (via `autoDiscoverMixins = true`, or explicit `mixins.from(...)` when disabled):
 
 ```json title="src/fabric/resources/fabric.mod.json"
 {
