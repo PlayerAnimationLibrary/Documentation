@@ -14,6 +14,7 @@ Pick the PAL version that matches the Minecraft version you are targeting (the l
 
 | Minecraft Version | PAL Version                          | Status      |
 |-----------------|--------------------------------------|-------------|
+| 26.3            | <MavenVersion mcVersion="26.3" />    | Supported   |
 | 26.2            | <MavenVersion mcVersion="26.2" />    | Supported   |
 | 26.1.X          | <MavenVersion mcVersion="26.1" />    | Supported   |
 | 1.21.11         | <MavenVersion mcVersion="1.21.11" /> | Supported   |
@@ -48,12 +49,14 @@ repositories {
 
 Add the dependency for the loader you are using.
 
-:::warning
-We are absolutely against jar in jaring/including this mod in your mod.  
-Jar in jaring has zero benefits, it stops us from getting downloads, and it stops users from getting important library updates.  
-If you are worried that your mod has too many dependencies, don't be.  
-Most mod loaders automatically download dependencies, and even manually downloading libraries is not a big hassle. 
-With all this in mind please don't JIJ our mod, or anyone else's mod.  
+:::warning Do not bundle (Jar-in-Jar) PAL
+Do not include or Jar-in-Jar (JiJ) PAL inside your mod.
+
+Starting with releases after 1.2.10 (Minecraft 26.1+), PAL intentionally crashes on startup if loaded from within another mod's JAR, and the crash message will explicitly name the mod that bundled it.
+
+Bundling has no real benefits: it prevents users from receiving important library updates and bypasses our download counts. Don't worry about adding another dependency—modern launchers download them automatically, and installing them manually is straightforward.
+
+Please declare PAL as an external dependency instead of bundling it (or any other library).
 :::
 
 :::note

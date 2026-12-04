@@ -5,9 +5,6 @@ import Link from '@docusaurus/Link';
 import FileDrop from '@site/src/components/FileDrop';
 import styles from './cbm-editor.module.css';
 
-// Minecraft refuses a model with a cube past these on any axis, and the mod then shows nothing
-const MIN_COORDINATE = -16;
-const MAX_COORDINATE = 32;
 // An emote travels in a single packet, and a server passes along nothing bigger
 const MAX_BYTES = 1048576;
 // Past this share of the packet there is little room left for the animation and its sound
@@ -621,18 +618,6 @@ async function readModel(file: File): Promise<Model> {
   // Only a Blockbench project has `meta`
   const model = json.meta ? readBlockbenchModel(json, file.name) : readJavaModel(json, file.name);
   if (model.elements.length === 0) throw new Error('This model has no cubes with a texture, so there is nothing to attach.');
-
-  const outside = model.elements.filter((element) =>
-    [...element.from, ...element.to].some((value) => value < MIN_COORDINATE || value > MAX_COORDINATE),
-  ).length;
-  if (outside > 0) {
-    throw new Error(
-      `${outside === 1 ? 'One cube reaches' : `${outside} cubes reach`} further than Minecraft allows, so the mod ` +
-        `would refuse the whole model. Minecraft takes ${MIN_COORDINATE} to ${MAX_COORDINATE} on every axis of a ` +
-        'block model, and the mod counts that from the feet: on the centred grid of the emote rig, 24 pixels to ' +
-        'either side of the player, and from 16 below the feet to the top of the head, two blocks up.',
-    );
-  }
   return model;
 }
 

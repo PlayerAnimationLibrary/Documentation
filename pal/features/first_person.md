@@ -47,6 +47,10 @@ controller.setFirstPersonConfiguration(new FirstPersonConfiguration()
         .setShowArmor(true));
 ```
 
+:::note
+[Custom bone models](./custom_models.md) also respect this configuration during the first person pass: models parented to `right_arm`, `left_arm`, `right_item`, or `left_item` render only when the corresponding `show*` flag is enabled, while models attached to `head`, `torso`, legs, or no vanilla bone are hidden.
+:::
+
 ### Following the camera
 
 Then we have the follows camera config, set by the `setFirstPersonFollowsCamera` method.
