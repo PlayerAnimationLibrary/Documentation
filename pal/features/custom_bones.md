@@ -16,7 +16,7 @@ At the end of `PlayerModel.setupAnim`, for every vanilla part, PAL does three th
 2. **Runs the animation stack** over that bone with `AvatarAnimManager.updatePart` → `get3DTransform(bone)`. Every layer, in priority order, gets a chance to read and overwrite the bone.
 3. **Writes the result back** into the `ModelPart` with `RenderUtil.translatePartToBone(part, bone, initialPose)`.
 
-The bone is matched to the animation purely **by name** — a controller applies its animation to a bone if it has a bone registered under that name (or a pivot bone from the animation itself).
+The bone is matched to the animation purely **by name** — a controller applies its animation to a bone if it has a bone registered under that name (or a custom bone declared in the animation itself).
 Nothing else about the part matters, which is why the same mechanism works for parts PAL knows nothing about.
 
 :::note
@@ -80,8 +80,12 @@ An animation can bring its own bones with it, through the `model` and `parents` 
 }
 ```
 
-PAL creates a `PivotBone` for every entry of `model`, so the bone works without being registered on the controller, and `parents` makes it follow another bone.
+PAL creates a `CustomBone` for every entry of `model`, so the bone works without being registered on the controller, and `parents` makes it follow another bone.
 This is the same mechanism as [custom pivot points](/emotecraft/creatingemotes/custom_pivot_points) in emotes.
+
+:::tip
+If you don't have your own Java `ModelPart` and just want an animation to render a prop, custom cuboid geometry, or a vanilla item/block on the player, see [Custom models](./custom_models.md).
+:::
 
 :::warning
 Give the bone a `parents` entry even if it hangs off the body, not just a `model` entry.

@@ -167,6 +167,7 @@ Direction ids are the vanilla ones: `0` down, `1` up, `2` north, `3` south, `4` 
 | Query                          | Description                                                                     |
 |--------------------------------|----------------------------------------------------------------------------------|
 | `blocking`                     | Whether the avatar is blocking.                                                  |
+| `is_item_equipped`             | Whether the avatar is holding an item. Can be read bare (`q.is_item_equipped`, checks main hand) or called with a slot argument: `'main_hand'` / `'slot.weapon.mainhand'` / `0`, `'off_hand'` / `'slot.weapon.offhand'` / `1`, `'right_hand'`, or `'left_hand'`. |
 | `is_using_item`                | Whether the avatar is using an item.                                             |
 | `main_hand_item_use_duration`  | How long the main hand item has been used, in seconds, or `0`.                    |
 | `main_hand_item_max_duration`  | The full use duration of the main hand item, in ticks.                           |
@@ -285,6 +286,15 @@ public static void onMolang(MolangEvent event) {
 ```
 
 The lambda you pass is evaluated every time the query is read, so it always sees the current state.
+
+If your query needs optional arguments (like `q.is_item_equipped('off_hand')`) while still working as a bare property without parentheses (`q.is_item_equipped`), register a Mocha `Function<AnimationController>` directly on the `QueryBinding`:
+
+```java
+queryBinding.set("mymod_has_tag", (Function<AnimationController>) (ctx, args) -> {
+    // args.length() == 0 when accessed bare as q.mymod_has_tag
+    return Value.of(...);
+});
+```
 
 :::danger
 **Query names must not contain dots.**

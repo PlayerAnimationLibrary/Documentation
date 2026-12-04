@@ -12,3 +12,4 @@ Once your animations are playing, these are the features you can build on top of
 - [Bones](./bones.md) — what PAL animates and what you can transform on it.
 - [Mannequins and other entities](./mannequins.md) — the same animations on mannequins, and what it takes to animate anything else.
 - [Custom bones](./custom_bones.md) — animate your own model parts with the same APIs PAL uses for the player.
+- [Custom models](./custom_models.md) — attach custom 3D models, embedded textures, or vanilla items and blocks directly to animation bones.
