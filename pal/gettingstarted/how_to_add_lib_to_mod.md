@@ -22,7 +22,7 @@ Pick the PAL version that matches the Minecraft version you are targeting (the l
 | 1.21.1            | <MavenVersion mcVersion="1.21.1" />                 | `PlayerAnimationLib*` (Legacy)    | Supported   |
 
 :::info Unified 26.x publication
-Starting with the `+mc.26.x` releases, PAL publishes a single multi-target [Cloche](https://github.com/terrarium-earth/cloche) artifact (`com.zigythebird.playeranim:minecraft`) with Gradle Module Metadata variants for `common` as well as `fabric` and `neoforge` across Minecraft `26.1`, `26.2`, and `26.3`.
+Starting with the `+mc.26.x` releases, PAL publishes a single multi-target [Cloche](/graft/intro) artifact (`com.zigythebird.playeranim:minecraft`) with Gradle Module Metadata variants for `common` as well as `fabric` and `neoforge` across Minecraft `26.1`, `26.2`, and `26.3`.
 :::
 
 ## Gradle properties
@@ -79,7 +79,7 @@ dependencies {
 Declare the dependency once in your `common` (or target) `dependencies { ... }` block. Cloche automatically selects the matching `common`, `fabric`, or `neoforge` variant for each Minecraft version via Gradle Module Metadata:
 
 ```gradle
-modImplementation("com.zigythebird.playeranim:minecraft:${property("pal_version")}")
+modImplementation("com.zigythebird.playeranim:minecraft:${pal_version}")
 ```
 
 ### Fabric Loom (26.1+)
@@ -87,7 +87,7 @@ modImplementation("com.zigythebird.playeranim:minecraft:${property("pal_version"
 Minecraft is no longer obfuscated starting from 26.1, so use plain `implementation` (or `api`) and select the matching variant capability (`minecraft-26.1-fabric`, `minecraft-26.2-fabric`, or `minecraft-26.3-fabric`):
 
 ```gradle
-implementation("com.zigythebird.playeranim:minecraft:${property("pal_version")}") {
+implementation("com.zigythebird.playeranim:minecraft:${pal_version}") {
     capabilities {
         requireCapability("com.zigythebird.playeranim:minecraft-26.3-fabric")
     }
@@ -99,7 +99,7 @@ implementation("com.zigythebird.playeranim:minecraft:${property("pal_version")}"
 Select the matching NeoForge variant capability (`minecraft-26.1-neoforge`, `minecraft-26.2-neoforge`, or `minecraft-26.3-neoforge`):
 
 ```gradle
-implementation("com.zigythebird.playeranim:minecraft:${property("pal_version")}") {
+implementation("com.zigythebird.playeranim:minecraft:${pal_version}") {
     capabilities {
         requireCapability("com.zigythebird.playeranim:minecraft-26.3-neoforge")
     }
@@ -112,7 +112,7 @@ In your `common` subproject, request the `minecraft-common` capability, and in `
 
 ```gradle
 // common
-api("com.zigythebird.playeranim:minecraft:${property("pal_version")}") {
+api("com.zigythebird.playeranim:minecraft:${pal_version"}") {
     capabilities {
         requireCapability("com.zigythebird.playeranim:minecraft-common")
     }
@@ -125,14 +125,14 @@ Older PAL releases publish separate loader artifacts (`PlayerAnimationLibFabric`
 
 ```gradle
 // Fabric
-modImplementation("com.zigythebird.playeranim:PlayerAnimationLibFabric:${property("pal_version")}")
+modImplementation("com.zigythebird.playeranim:PlayerAnimationLibFabric:${pal_version}")
 
 // NeoForge (ModDevGradle)
-implementation("com.zigythebird.playeranim:PlayerAnimationLibNeo:${property("pal_version")}")
+implementation("com.zigythebird.playeranim:PlayerAnimationLibNeo:${pal_version}")
 
 // Architectury — common
-modApi("com.zigythebird.playeranim:PlayerAnimationLibCommon:${property("pal_version")}")
+modApi("com.zigythebird.playeranim:PlayerAnimationLibCommon:${pal_version}")
 
 // Architectury — NeoForge
-modImplementation("com.zigythebird.playeranim:PlayerAnimationLibNeo:${property("pal_version")}")
+modImplementation("com.zigythebird.playeranim:PlayerAnimationLibNeo:${pal_version}")
 ```
