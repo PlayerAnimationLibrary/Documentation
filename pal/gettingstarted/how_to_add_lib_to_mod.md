@@ -54,7 +54,7 @@ Add the dependency for the build setup and loader you are using.
 :::warning Do not bundle (Jar-in-Jar) PAL
 Do not include or Jar-in-Jar (JiJ) PAL inside your mod.
 
-Starting with releases after 1.2.10 (Minecraft 26.1+), PAL intentionally crashes on startup if loaded from within another mod's JAR, and the crash message will explicitly name the mod that bundled it.
+Starting with releases after 1.2.10 (Minecraft 26.1+), PAL intentionally crashes on startup (on Fabric: on the client only) if loaded from within another mod's JAR, and the crash message will explicitly name the mod that bundled it.
 
 Bundling has no real benefits: it prevents users from receiving important library updates and bypasses our download counts. Don't worry about adding another dependency—modern launchers download them automatically, and installing them manually is straightforward.
 
@@ -112,7 +112,7 @@ In your `common` subproject, request the `minecraft-common` capability, and in `
 
 ```gradle
 // common
-api("com.zigythebird.playeranim:minecraft:${pal_version"}") {
+api("com.zigythebird.playeranim:minecraft:${pal_version}") {
     capabilities {
         requireCapability("com.zigythebird.playeranim:minecraft-common")
     }
