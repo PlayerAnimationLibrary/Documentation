@@ -118,10 +118,28 @@ Register a handler to find out when that happens:
 molang.handleParseExceptions(e -> LOGGER.warn("Invalid MoLang", e));
 ```
 
+## Untrusted expressions
+
+An expression written by someone else, such as an animation received over the network, can loop for as long as it likes.
+Give the interpreter a step limit:
+
+```java
+molang.evaluationLimit(100_000)
+        .handleEvaluationLimit(e -> LOGGER.warn("Aborted a MoLang evaluation", e));
+```
+
+- Every pass of `loop` and `for_each` and every block that runs is a step, and `math.die_roll` and `math.die_roll_integer` count each roll.
+- An evaluation that runs more steps than the limit stops, passes a `MolangEvaluationLimitException` to the handler, and returns `0`.
+- The limit applies to each evaluation on its own. By default there is none.
+- It limits the repetition the interpreter drives, not the work done inside a single Java method a binding calls.
+- A function of yours that repeats work as many times as its first argument says can count against the limit too: register it with `ObjectValue.setIterationFunction`, or call `ExecutionContext.charge(steps)` from your own `Function`.
+
+A normal script runs very few steps, so a limit in the tens of thousands stops an attack without getting in the way.
+
 ## What evaluation returns
 
 - Booleans are numbers: comparisons and `!` give `1` or `0`, and `true`/`false` are `1`/`0`.
-- Dividing by zero gives `0`, and so does any `NaN` or infinity — the interpreter never returns them.
+- Dividing by zero gives `0`. Other `NaN`s and infinities are returned as they are, as in Bedrock: `math.sqrt(-1)` is `NaN`. Check the result before it goes somewhere that can't take them.
 - Names that don't exist evaluate to `0` without an error, so a misspelled query silently gives `0`.
 - If the final value isn't a number (a string, an object), the result is `0`.
 

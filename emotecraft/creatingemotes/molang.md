@@ -72,7 +72,7 @@ You can combine the two ideas — wave only while sneaking:
 q.is_sneaking ? math.sin(q.anim_time * 200) * 30 : 0
 ```
 
-There are around seventy of these values, from `q.health` and `q.is_on_fire` to `q.moon_phase`.
+There are more than a hundred of these values, from `q.health` and `q.is_on_fire` to `q.moon_phase`.
 
 ## Reusing a value
 
@@ -93,6 +93,6 @@ Names you make up live in `v.` and stick around for as long as the emote plays, 
 
 ## Everything else
 
-The full list — every `q.` value, every `math.` function, and the easing functions — lives on the [PAL MoLang page](/pal/molang), because the library is what actually runs it.
+The full list — every `q.` value, the `v.` values set for the player, every `math.` function, and the easing functions — lives on the [PAL MoLang page](/pal/molang), because the library is what actually runs it.
 
-Emotecraft implements all of Bedrock's MoLang queries and functions, so [the Bedrock MoLang documentation](https://bedrock.dev/docs/stable/Molang) applies too.
+Emotecraft follows Bedrock's MoLang, with every math function and most of the queries that make sense for a player, so [the Bedrock MoLang documentation](https://bedrock.dev/docs/stable/Molang) applies too.

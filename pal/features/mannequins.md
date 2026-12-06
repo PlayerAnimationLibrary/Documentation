@@ -38,8 +38,8 @@ If its state handler, its modifiers or its MoLang queries assume the avatar is a
 The [built-in MoLang queries](../molang.md) run on the avatar, so they work on mannequins too, and the player-specific ones fall back to a sensible default:
 
 - `has_cape` reads the cape of both players and mannequins.
-- `player_level` returns `0` on a mannequin.
-- `is_first_person` is only ever true for the local player, so it stays `0`.
+- `player_level` and `can_fly` return `0` on a mannequin, and its `'slot.hotbar'` is always empty.
+- `is_first_person` and `is_local_player` are only ever true for the local player, so they stay `0`.
 
 ## Anything that isn't an avatar
 
@@ -53,7 +53,7 @@ So you can animate anything, as long as you do the three things PAL normally doe
 3. **Apply the bones** to your model the same way [custom bones](./custom_bones.md) describes: `get3DTransform` to read a bone out of the controller, and `RenderUtil.copyVanillaPart` and `RenderUtil.translatePartToBone` to move a model part with it.
 
 :::warning
-Don't hand it the default MoLang engine. The built-in queries cast the controller to `PlayerAnimationController` when they're read, so an animation using something like `q.is_on_fire` on a non-player controller throws a `ClassCastException` at evaluation time.
+Don't hand it the default MoLang engine. The built-in avatar queries and player variables cast the controller to `PlayerAnimationController` when they're read, so on a non-player controller an animation using something like `q.is_on_fire` gets `0`, and every read logs the `ClassCastException` as a warning.
 The controller constructor takes the engine factory, so pass one built with `MolangLoader.createBaseEngine` and register whatever queries make sense for your thing.
 :::
 

@@ -48,6 +48,8 @@ Every expression is one byte with its type, followed by its contents:
 Strings are UTF-8 with a [VarInt](https://minecraft.wiki/w/Java_Edition_protocol/Data_types#VarInt_and_VarLong) length in front, lists are a VarInt count followed by the elements, and operators are a single byte.
 
 - The format has no version number, and operators are stored by their position in mochafloats' operator lists. Make sure both sides use the same mochafloats version.
+- Reading stops with an `IllegalArgumentException` at 512 levels of nesting, so a packet can't overflow the receiver's stack.
+- A list whose count is larger than the bytes left in the packet is rejected with an `IndexOutOfBoundsException` before anything is allocated for it.
 - It saves parsing, not bandwidth: the result is usually a little longer than the source text.
 
 `VarIntUtils` and `ProtocolUtils` are public too, if you want the same VarInts, strings and lists in your own packets.

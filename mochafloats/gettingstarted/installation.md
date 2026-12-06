@@ -9,7 +9,8 @@ import MochaFloatsVersion from '@site/src/components/MochaFloatsVersion';
 
 ## Requirements
 
-mochafloats needs **Java 24 or newer**: every module is compiled for Java 24, and the compiler uses the ClassFile API that became final in that release.
+`lexer`, `parser` and `runtime` need **Java 21 or newer**.
+`runtime-compiler` needs **Java 24 or newer**: the compiler uses the ClassFile API that became final in that release.
 Minecraft 26.1 and newer already runs on Java 25.
 
 The latest version is <MochaFloatsVersion />.
@@ -69,7 +70,7 @@ Swap `runtime` for `parser` or `runtime-compiler` according to the table above.
     <dependency>
         <groupId>org.redlance.mochafloats</groupId>
         <artifactId>runtime</artifactId>
-        <version>6.1.0</version> <!-- the latest version from above -->
+        <version><!-- the latest version from above --></version>
     </dependency>
 </dependencies>
 ```

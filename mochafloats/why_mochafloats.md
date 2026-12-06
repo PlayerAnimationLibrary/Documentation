@@ -3,13 +3,15 @@ sidebar_position: 2
 description: "What mochafloats fixes and adds compared to Mocha 3.0.1, with the results of running the same expressions on both."
 ---
 
+import MochaFloatsVersion from '@site/src/components/MochaFloatsVersion';
+
 # Why mochafloats?
 
 Mocha 3.0.1, released in March 2025, is the last version of the original library.
 Its `main` branch hasn't changed since, the bug reports [#27](https://github.com/unnamed/mocha/issues/27) and [#29](https://github.com/unnamed/mocha/issues/29) are still open, and the pull request that ported it to `float` ([#22](https://github.com/unnamed/mocha/pull/22)) was never merged.
 
-mochafloats picked up from there: well over a hundred commits on top of Mocha 3.0.1, released as versions up to 6.1.0.
-This page lists what that changed.
+mochafloats picked up from there: well over a hundred commits on top of Mocha 3.0.1, released as versions up to <MochaFloatsVersion />.
+This page lists what that changed, as measured on mochafloats 6.1.0.
 
 ## At a glance
 
@@ -78,7 +80,8 @@ These expressions give different results in Mocha:
 - Mocha's `math.random`, `math.random_integer` and `math.die_roll_integer` throw an `IllegalArgumentException` out of `eval` when both bounds are equal or reversed, and `random_integer` never returns its upper bound.
 - Mocha's `math.die_roll` sums whole numbers from `low` to `low + high - 1` and divides the total by 4.
 
-The one deliberate difference from Bedrock is in [MoLang support](./language.md#differences-from-bedrock-and-blockbench).
+mochafloats 6.3 was checked against Bedrock again and matches it in more places; see [Upgrading to 6.3](./migration/upgrading_to_6_3.md).
+The differences from Bedrock left on purpose are listed in [MoLang support](./language.md#differences-from-bedrock-and-blockbench).
 
 ### Numbers in scientific notation
 
@@ -177,7 +180,7 @@ mochafloats' jars declare `FMLModType: GAMELIBRARY`, so NeoForge loads them next
 - `math.*` functions are called directly instead of through reflection.
 - Other `@Binding` methods are called through a method handle that is prepared once.
 
-Compiled functions run in about half a nanosecond for simple expressions in Mocha, mochafloats and Moonflower's molang-compiler alike. On the arithmetic and math expressions above, mochafloats' compiled code is 10 to 15% slower than the other two, because it also applies MoLang's rules for division by zero and `NaN`.
+Compiled functions run in about half a nanosecond for simple expressions in Mocha, mochafloats and Moonflower's molang-compiler alike. On the arithmetic and math expressions above, the compiled code of mochafloats 6.1 is 10 to 15% slower than the other two, because it also applies MoLang's rules for division by zero and `NaN`.
 
 <details>
 <summary>Compared with other Java MoLang libraries</summary>
@@ -245,12 +248,12 @@ PlayerAnimationLibrary's binary animation format, the one that goes over the net
 - The compiler's constant folding can be replaced or turned off: `new MolangCompiler(entity, scope, null)`.
 - `ObjectValue.setFunction` accepts functions with no arguments.
 - The runtime is annotated for [J2ObjC](https://developers.google.com/j2objc) and falls back to plain reflection where `java.lang.invoke` isn't available.
-- The test suite checks 141 expressions against [MolangJS](https://github.com/JannisX11/MolangJS), the MoLang implementation Blockbench uses, both interpreted and compiled, and CI builds and tests every pull request.
+- The test suite checks 137 expressions against [MolangJS](https://github.com/JannisX11/MolangJS), the MoLang implementation Blockbench uses, both interpreted and compiled, and CI builds and tests every pull request.
 
 ## What it costs you
 
-- **Java 24 or newer.** The ClassFile API doesn't exist before Java 24. Minecraft 26.1 and newer runs on Java 25.
+- **Java 21 or newer, 24 for the compiler.** `lexer`, `parser` and `runtime` run on Java 21; `runtime-compiler` needs the ClassFile API, which doesn't exist before Java 24. Minecraft 26.1 and newer runs on Java 25.
 - **Float precision.** A float holds about 7 significant digits, and whole numbers are only exact up to 16,777,216: `16777217` evaluates to `16777216`. That's plenty for animation, but large counters lose precision — a world's game time in ticks (`q.time_stamp` in PAL) passes that limit after about 9.7 days of running, so prefer values that stay small, like `q.anim_time`.
 - **A different API.** Packages moved to `org.redlance.mocha`, and `MochaEngine` was split into an interpreter and a compiler. [Migrating to mochafloats 6](./migration/migrating_from_mocha.md) maps every old call to its new place.
 
-Already on mochafloats 6.0? [Upgrading to 6.1](./migration/upgrading_to_6_1.md) lists what changed.
+Already on mochafloats 6? [Upgrading to 6.1](./migration/upgrading_to_6_1.md), [6.2](./migration/upgrading_to_6_2.md) and [6.3](./migration/upgrading_to_6_3.md) list what changed.
