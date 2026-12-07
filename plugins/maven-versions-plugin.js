@@ -1,7 +1,7 @@
 const LEGACY_METADATA_URL =
   'https://repo.redlance.org/public/com/zigythebird/playeranim/PlayerAnimationLibCommon/maven-metadata.xml';
 const CLOCHE_METADATA_URL =
-  'https://repo.redlance.org/public/com/zigythebird/playeranim/minecraft/maven-metadata.xml';
+  'https://repo.redlance.org/public/com/zigythebird/playeranim/PlayerAnimationLib/maven-metadata.xml';
 
 function parseVersions(xml) {
   const versionRegex = /<version>([^<]+)<\/version>/g;
