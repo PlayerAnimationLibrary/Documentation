@@ -104,6 +104,7 @@ description: "Complete DSL reference for the graft { ... } extension, shared lay
 | `neoforgeDepends(vararg pairs)` / `neoforgeDepends(map)` | Sets `neoforge.mods.toml` `versionRange` overrides. |
 | `shadow { ... }` | Direct customization of the underlying `ShadowJar` task (`relocate`, `exclude`, `manifest`, etc.). |
 | `optimize { ... }` | Customizes Machete's `OptimizeJarsTask` when Machete is applied. |
+| `publish(artifactId)` / `publish(artifactId) { ... }` | Publishes the combined JAR and a `sourcesJar<Name>` of the selected targets as the Maven publication `<name>` under `artifactId`, configurable through `Action<MavenPublication>`; exposed as `CombinedJarHandle.publication`. See [Publishing the combined JAR to Maven](./features/universal-jars.md#publishing-the-combined-jar-to-maven). |
 
 ---
 
