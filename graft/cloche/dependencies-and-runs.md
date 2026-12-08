@@ -125,6 +125,6 @@ publishing {
 }
 ```
 
-:::warning Do not override `artifactId` on `from(components["java"])`
-Cloche explicitly forbids setting a custom `artifactId` on a publication backed by `components["java"]` because its internal capability coordinates are derived from `project.name`. If you want a specific Maven artifact ID, set `rootProject.name` or the subproject name in `settings.gradle(.kts)` instead, or publish a separate custom artifact publication for your combined universal JAR.
+:::warning Do not override `artifactId`
+Cloche throws for any `MavenPublication` whose `artifactId` differs from `project.name`, because it derives the capability coordinates of `components["java"]` from the project name. If you want a specific Maven artifact ID, set `rootProject.name` or the subproject name in `settings.gradle(.kts)` instead, or publish your combined universal JAR under its own artifact ID with Graft's [`combine(...) { publish(...) }`](../features/universal-jars.md#publishing-the-combined-jar-to-maven).
 :::

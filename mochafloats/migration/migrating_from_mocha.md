@@ -121,7 +121,7 @@ On mochafloats 5 the first version works once `double` becomes `float`.
 The old artifacts were a single jar with both the interpreter and the compiler; `runtime-compiler` is the module that has both.
 If you never compile expressions, depend on `runtime` instead. The repository and the build snippets are on [Installation](../gettingstarted/installation.md).
 
-- mochafloats 6 needs **Java 24 or newer**, like mochafloats 5. Mocha 3 and mochafloats 1.0 ran on Java 8, and mochafloats 1.1 to 4.x on Java 16 or 17.
+- mochafloats 6.0 and 6.1 need **Java 24 or newer**, like mochafloats 5. From 6.2, `lexer`, `parser` and `runtime` run on **Java 21**, and only `runtime-compiler` needs Java 24. Mocha 3 and mochafloats 1.0 ran on Java 8, and mochafloats 1.1 to 4.x on Java 16 or 17.
 - A mod that bundles the library in its jar now bundles `lexer`, `parser`, `runtime` and, if it compiles, `runtime-compiler` — see [Bundling it inside a Minecraft mod](../gettingstarted/installation.md#bundling-it-inside-a-minecraft-mod).
 - If your mod gets mochafloats through PlayerAnimationLibrary, don't add it yourself — see the tip in [Which module do I need?](../gettingstarted/installation.md#which-module-do-i-need)
 

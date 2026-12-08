@@ -86,8 +86,7 @@ engine.compiler().compile("game.ticks_to_seconds(40) * game.gravity").evaluate()
 An unsupported construct makes `compile` throw an `UnsupportedOperationException` that names it.
 Parts of an expression that only use constants are computed at compile time, so `1 ?? 2` compiles fine; `t.a ?? 3` doesn't.
 
-Compiled code follows the interpreter's number rules: dividing by zero gives `0`, and `NaN` or infinities, from arithmetic or returned by a Java method, become `0`.
-A method whose `@Binding` sets `skipChecking = true` is trusted to return finite values and isn't checked.
+Compiled code follows the interpreter's number rules: dividing by zero gives `0`, other `NaN`s and infinities, from arithmetic or returned by a Java method, are returned as they are, and a comparison with `NaN` is false.
 
 ## Debugging
 

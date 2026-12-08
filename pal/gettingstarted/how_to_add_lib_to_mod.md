@@ -12,15 +12,18 @@ import MavenVersion from '@site/src/components/MavenVersion';
 
 Pick the PAL version that matches the Minecraft version you are targeting (the latest versions are fetched automatically):
 
-| Minecraft Version | PAL Version                          | Status      |
-|-----------------|--------------------------------------|-------------|
-| 26.2            | <MavenVersion mcVersion="26.2" />    | Supported   |
-| 26.1.X          | <MavenVersion mcVersion="26.1" />    | Supported   |
-| 1.21.11         | <MavenVersion mcVersion="1.21.11" /> | Supported   |
-| 1.21.9-10       | <MavenVersion mcVersion="1.21.9" />  | Unsupported |
-| 1.21.8          | <MavenVersion mcVersion="1.21.8" />  | Unsupported |
-| 1.21.7          | <MavenVersion mcVersion="1.21.7" />  | Unsupported |
-| 1.21.1          | <MavenVersion mcVersion="1.21.1" />  | Supported   |
+| Minecraft Version | PAL Version                                         | Artifact                                   | Status      |
+|-------------------|-----------------------------------------------------|--------------------------------------------|-------------|
+| 26.1 – 26.3       | <MavenVersion mcVersion="26.x" artifact="cloche" /> | `PlayerAnimationLib` (Cloche multi-target) | Supported   |
+| 1.21.11           | <MavenVersion mcVersion="1.21.11" />                | `PlayerAnimationLib*` (Legacy)             | Supported   |
+| 1.21.9 – 1.21.10  | <MavenVersion mcVersion="1.21.9" />                 | `PlayerAnimationLib*` (Legacy)             | Unsupported |
+| 1.21.8            | <MavenVersion mcVersion="1.21.8" />                 | `PlayerAnimationLib*` (Legacy)             | Unsupported |
+| 1.21.7            | <MavenVersion mcVersion="1.21.7" />                 | `PlayerAnimationLib*` (Legacy)             | Unsupported |
+| 1.21.1            | <MavenVersion mcVersion="1.21.1" />                 | `PlayerAnimationLib*` (Legacy)             | Supported   |
+
+:::info Unified 26.x publication
+Starting with the `+mc.26.x` releases, PAL publishes a single multi-target [Cloche](/graft/intro) artifact (`com.zigythebird.playeranim:PlayerAnimationLib`) with Gradle Module Metadata variants for `common` as well as `fabric` and `neoforge` across Minecraft `26.1`, `26.2`, and `26.3`.
+:::
 
 ## Gradle properties
 
@@ -46,7 +49,17 @@ repositories {
 
 ## Dependencies
 
-Add the dependency for the loader you are using.
+Add the dependency for the build setup and loader you are using.
+
+:::warning Do not bundle (Jar-in-Jar) PAL
+Do not include or Jar-in-Jar (JiJ) PAL inside your mod.
+
+Starting with releases after 1.2.10 (Minecraft 26.1+), PAL intentionally crashes on startup (on Fabric: on the client only) if loaded from within another mod's JAR, and the crash message will explicitly name the mod that bundled it.
+
+Bundling has no real benefits: it prevents users from receiving important library updates and bypasses our download counts. Don't worry about adding another dependency—modern launchers download them automatically, and installing them manually is straightforward.
+
+Please declare PAL as an external dependency instead of bundling it (or any other library).
+:::
 
 :::note
 The snippets below are written so they work in both the Groovy and the Kotlin DSL.
@@ -56,59 +69,70 @@ In the Kotlin DSL you can also pull the property out once and interpolate it dir
 val pal_version: String by project
 
 dependencies {
-    implementation("com.zigythebird.playeranim:PlayerAnimationLibFabric:$pal_version")
+    modImplementation("com.zigythebird.playeranim:PlayerAnimationLib:$pal_version")
 }
 ```
 :::
 
-:::info
-Minecraft is no longer obfuscated starting from 26.1, so there is nothing left to remap and Loom dropped its remapping configurations.
-On 26.1 and newer use the plain Gradle configurations, on older versions keep using the `mod` ones:
+### Cloche / Cloche Graft (26.1+ — recommended)
 
-| 26.1+            | 1.21.11 and older   |
-|------------------|---------------------|
-| `implementation` | `modImplementation` |
-| `api`            | `modApi`            |
-:::
-
-### Fabric
+Declare the dependency once in your `common` (or target) `dependencies { ... }` block. Cloche automatically selects the matching `common`, `fabric`, or `neoforge` variant for each Minecraft version via Gradle Module Metadata:
 
 ```gradle
-// 26.1+
-implementation("com.zigythebird.playeranim:PlayerAnimationLibFabric:${property("pal_version")}")
-
-// 1.21.11 and older
-modImplementation("com.zigythebird.playeranim:PlayerAnimationLibFabric:${property("pal_version")}")
+modImplementation("com.zigythebird.playeranim:PlayerAnimationLib:${pal_version}")
 ```
 
-:::note
-Unimined uses the same configurations as Fabric Loom, so this snippet works there as well.
-:::
+### Fabric Loom (26.1+)
 
-### NeoForge
+Minecraft is no longer obfuscated starting from 26.1, so use plain `implementation` (or `api`) and select the matching variant capability (`PlayerAnimationLib-26.1-fabric`, `PlayerAnimationLib-26.2-fabric`, or `PlayerAnimationLib-26.3-fabric`):
 
 ```gradle
-implementation("com.zigythebird.playeranim:PlayerAnimationLibNeo:${property("pal_version")}")
+implementation("com.zigythebird.playeranim:PlayerAnimationLib:${pal_version}") {
+    capabilities {
+        requireCapability("com.zigythebird.playeranim:PlayerAnimationLib-26.3-fabric")
+    }
+}
 ```
 
-### Architectury — common
+### NeoForge ModDevGradle (26.1+)
+
+Select the matching NeoForge variant capability (`PlayerAnimationLib-26.1-neoforge`, `PlayerAnimationLib-26.2-neoforge`, or `PlayerAnimationLib-26.3-neoforge`):
 
 ```gradle
-// 26.1+
-api("com.zigythebird.playeranim:PlayerAnimationLibCommon:${property("pal_version")}")
-implementation("com.zigythebird.playeranim:PlayerAnimationLibCommon:${property("pal_version")}")
-
-// 1.21.11 and older
-modApi("com.zigythebird.playeranim:PlayerAnimationLibCommon:${property("pal_version")}")
-implementation("com.zigythebird.playeranim:PlayerAnimationLibCommon:${property("pal_version")}")
+implementation("com.zigythebird.playeranim:PlayerAnimationLib:${pal_version}") {
+    capabilities {
+        requireCapability("com.zigythebird.playeranim:PlayerAnimationLib-26.3-neoforge")
+    }
+}
 ```
 
-### Architectury — NeoForge
+### Architectury / Multi-loader (26.1+)
+
+In your `common` subproject, request the `PlayerAnimationLib-common` capability, and in `fabric` / `neoforge` subprojects request the corresponding loader capability shown above:
 
 ```gradle
-// 26.1+
-implementation("com.zigythebird.playeranim:PlayerAnimationLibNeo:${property("pal_version")}")
+// common
+api("com.zigythebird.playeranim:PlayerAnimationLib:${pal_version}") {
+    capabilities {
+        requireCapability("com.zigythebird.playeranim:PlayerAnimationLib-common")
+    }
+}
+```
 
-// 1.21.11 and older
-modImplementation("com.zigythebird.playeranim:PlayerAnimationLibNeo:${property("pal_version")}")
+### 1.21.11 and older (Legacy artifacts)
+
+Older PAL releases publish separate loader artifacts (`PlayerAnimationLibFabric`, `PlayerAnimationLibNeo`, `PlayerAnimationLibCommon`) and require Loom/Architectury's remapping configurations (`modImplementation` / `modApi`):
+
+```gradle
+// Fabric
+modImplementation("com.zigythebird.playeranim:PlayerAnimationLibFabric:${pal_version}")
+
+// NeoForge (ModDevGradle)
+implementation("com.zigythebird.playeranim:PlayerAnimationLibNeo:${pal_version}")
+
+// Architectury — common
+modApi("com.zigythebird.playeranim:PlayerAnimationLibCommon:${pal_version}")
+
+// Architectury — NeoForge
+modImplementation("com.zigythebird.playeranim:PlayerAnimationLibNeo:${pal_version}")
 ```

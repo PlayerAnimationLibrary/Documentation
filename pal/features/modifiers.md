@@ -39,7 +39,7 @@ There you can override many methods in order to change how the animation is proc
 |-------------------|-------------------------------------------------------------------------------------------------|
 | `tick`            | Called every game tick, useful for keeping track of time.                                        |
 | `setupAnim`       | Called every frame, useful for getting the tickDelta in order to make smooth translations.       |
-| `get3DTransform`  | The most useful method — called for every [bone](./bones.md), including the [custom ones](./custom_bones.md), and gives you the bone so you can apply whatever translations you want to it. |
+| `get3DTransform`  | The most useful method — called for every [bone](./bones.md), including [custom bones](./custom_bones.md) and [custom bone models](./custom_models.md), giving you the bone so you can apply whatever transformations you want to it. |
 | `canRemove`       | If true, it will tell the host to remove the modifier.                                           |
 
 :::warning

@@ -69,7 +69,7 @@ Bone names are normalised when an animation is loaded, so `leftArm` in a file be
 | `PlayerAnimBone`          | The base: name, `position`, `rotation`, `scale`, `bend`, and helpers like `add`, `applyOtherBone`, `copyOtherBone`, `scale`, `setToInitialPose`. |
 | `ToggleablePlayerAnimBone` | A per-axis on/off switch (`positionXEnabled`, `rotYEnabled`, `bendEnabled`, …), so an animation can leave an axis untouched instead of forcing it to zero. |
 | `AdvancedPlayerAnimBone`  | Adds a per-axis transition length, used for the begin/end tick fades. The controller's own bones are these. |
-| `PivotBone`               | A bone with a custom pivot point, created from the `model` section of an animation.                     |
+| `CustomBone`              | A bone created from the `model` section of an animation, carrying its `CustomModelBone` data (pivot and optional model/texture/parent) and optional `baseParent`. Implements `Closeable`. |
 
 The bone you receive in a [modifier's](./modifiers.md) `get3DTransform` is a `PlayerAnimBone`, so you can read and write all four transforms on it:
 
@@ -89,9 +89,10 @@ public void get3DTransform(@NotNull PlayerAnimBone bone) {
 Disabled axes are skipped when a bone is copied with `copyOtherBoneIfNotDisabled`, so if your modifier writes to an axis the animation never touched, make sure the axis is enabled first.
 :::
 
-## Custom pivot bones
+## Custom bones and models
 
 Animations can declare extra bones with their own pivot points and parent them to existing ones — this is how rigs add things like a tail or a prop.
-PAL builds a `PivotBone` for each entry of the animation's `model` section and applies the parent hierarchy from its `parents` section every frame.
+PAL builds a `CustomBone` for each entry of the animation's `model` section and applies the parent hierarchy from its `parents` section every frame.
 
-See [Custom Pivot Points/Bones](/emotecraft/creatingemotes/custom_pivot_points) for how to set them up in Blockbench and Blender, and [Custom bones](./custom_bones.md) for animating your own model parts with them.
+Entries in `model` can also include cuboid `elements`, an embedded `texture`, or a vanilla `parent` model so PAL renders them on the avatar directly — see [Custom models](./custom_models.md).
+See [Custom Pivot Points/Bones](/emotecraft/creatingemotes/custom_pivot_points) for how to set up pivot bones in Blockbench and Blender, and [Custom bones](./custom_bones.md) for animating your own Java `ModelPart`s with them.

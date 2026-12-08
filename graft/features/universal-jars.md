@@ -110,6 +110,44 @@ Available properties on `CombinedJarHandle`:
 - `mergeMetadataTask: TaskProvider<GraftMergeMetadataTask>`
 - `shadowTask: TaskProvider<ShadowJar>`
 - `output: Provider<RegularFile>`
+- `publication: NamedDomainObjectProvider<MavenPublication>?` (set by `publish(...)`, otherwise `null`)
+
+## Publishing the combined JAR to Maven
+
+`publish(artifactId)` publishes the combined JAR as its own Maven publication, named after the `combine` block, so that consumers can depend on the universal JAR directly:
+
+```groovy title="build.gradle"
+graft {
+    combine("merged") {
+        fromAllTargets()
+        archiveBaseName = "MyModMerged"
+
+        publish("MyModMerged") {
+            pom {
+                description = "My mod for every supported loader and Minecraft version"
+            }
+        }
+    }
+}
+
+publishing {
+    repositories {
+        maven { url = "https://repo.example.org/releases" }
+    }
+}
+```
+
+The publication carries:
+
+- the combined JAR (the Machete-optimized one when Machete is applied), without a classifier;
+- a `sources` JAR built by `sourcesJar<Name>` from every Cloche common target the selected targets inherit (`src/main`, the loader layers, `shared(...)` layers, version rows and raw `cloche.common(...)` targets) plus the targets themselves, taken in the same order as the combined JAR takes the targets; contents added with `bundle(...)` get no sources;
+- no dependencies, since the combined JAR bundles the targets and `bundle(...)` configurations.
+
+The optional `Action<MavenPublication>` configures the publication further (POM, extra artifacts). `publish(...)` applies `maven-publish` if the project hasn't.
+
+:::info Cloche's artifactId rule
+Cloche rejects any Maven publication whose `artifactId` differs from `project.name`, because it names the capabilities of `components["java"]` after the project (see [Dependencies, Runs & Publishing](../cloche/dependencies-and-runs.md#publishing-with-gradle-module-metadata)). A combined JAR has no such capabilities, so `publish(...)` sets Cloche's `earth.terrarium.cloche.allow-maven-artifact-id` flag, and Graft enforces the same rule for every other publication of the project and of its Cloche subprojects, which inherit the flag. Cloche still logs one `WARNING: artifactId set for publication '<name>'` line for the combined publication. If your build sets the flag itself, Graft leaves the rule to Cloche.
+:::
 
 ## Optional Machete optimization
 
