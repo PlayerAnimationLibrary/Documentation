@@ -18,7 +18,7 @@
     "@docusaurus/core": "^3.9.2",
     "@docusaurus/preset-classic": "^3.9.2",
     "@docusaurus/utils": "3.10.2",
-    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@ffmpeg/ffmpeg": "^0.13.0",
     "@ffmpeg/util": "^0.13.0",
     "@mdx-js/react": "^3.1.1",
     "cheerio": "1.0.0-rc.12",
