@@ -6,6 +6,17 @@ description: "How to download and install Emotecraft on Fabric, NeoForge, and Pa
 # Installing Emotecraft
 This section includes information on installing emotecraft to use the mod in the game.
 
+## Do I need Emotecraft on the server?
+
+On Minecraft 26.1 and later, current Emotecraft builds include Online Emotes.
+Install Emotecraft on each client that wants to play or see emotes. If the server
+doesn't have Emotecraft, the clients can sync through Online Emotes. You don't
+need to install either mod on the server or add a separate Online Emotes mod to
+the client. Server commands still require the server mod or plugin.
+
+On older Minecraft versions, use Emotecraft on the server or a compatible
+standalone Online Emotes client mod where available.
+
 ## Downloads
 
 To avoid security risks, **only download the mod from official sources**:
@@ -23,7 +34,9 @@ Do NOT download from unofficial sources!
 ## Installing on Fabric/(Neo)Forge
 
 :::info
-You also need to install `PlayerAnimationLibrary` and `Fabric API` (if you are playing on fabric)
+Install **PlayerAnimationLibrary** for your Minecraft version and mod loader.
+If the loader reports that `player_animation_library` is missing, choose a compatible
+version that meets the minimum in the error message. Fabric also requires **Fabric API**.
 :::
 
 Once you have the mod(s) you just need to put them in your mods folder located at

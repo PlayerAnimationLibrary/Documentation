@@ -65,6 +65,7 @@ const config: Config = {
     './plugins/maven-versions-plugin',
     './plugins/mochafloats-version-plugin',
     './plugins/graft-version-plugin',
+    './plugins/docs-search-plugin',
     [
       '@docusaurus/plugin-content-docs',
       {
