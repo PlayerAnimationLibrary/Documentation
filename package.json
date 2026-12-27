@@ -21,7 +21,7 @@
     "@ffmpeg/ffmpeg": "^0.12.15",
     "@ffmpeg/util": "^0.13.0",
     "@mdx-js/react": "^3.1.1",
-    "cheerio": "1.0.0-rc.12",
+    "cheerio": "1.2.0",
     "clsx": "^2.1.1",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.2.4",
